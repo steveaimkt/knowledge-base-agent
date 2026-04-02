@@ -1,0 +1,15 @@
+{
+  "discord": {
+    "CHANNEL_ID_1": {
+      "name": "c-생산성-관리",
+      "notebook": "default",
+      "responseMode": "direct",
+      "notifications": ["report", "task-review"]
+    }
+  },
+  "_설명": {
+    "notebook": "노트북 ID 또는 'default' (전체 검색)",
+    "responseMode": "direct (직접 답변) 또는 moderated (관리자 승인 후 답변)",
+    "notifications": "이 채널로 보낼 알림 유형: report, cs-reply, task-review, kb-update, schedule"
+  }
+}

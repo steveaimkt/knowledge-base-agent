@@ -1,0 +1,19 @@
+# 강의 폴더
+강의/
+
+# 개인정보 / 시크릿
+.env
+.env.*
+
+# 머신별 설정
+.claude/settings.json
+
+# 입출력 데이터
+input/
+output/
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
