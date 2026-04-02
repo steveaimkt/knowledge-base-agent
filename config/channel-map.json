@@ -1,10 +1,10 @@
 {
   "discord": {
-    "CHANNEL_ID_1": {
-      "name": "c-생산성-관리",
-      "notebook": "default",
+    "1489391198052286537": {
+      "name": "AI 질문 채널",
+      "notebook": "35761bc9-4af1-43b0-9641-60edfe3cbfe4",
       "responseMode": "direct",
-      "notifications": ["report", "task-review"]
+      "notifications": []
     }
   },
   "_설명": {

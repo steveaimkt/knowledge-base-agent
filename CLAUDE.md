@@ -29,6 +29,14 @@
 ### 라이브러리 경로
 - `~/Library/Application Support/notebooklm-mcp/library.json` — 노트북 레지스트리
 
+### 현재 등록된 노트북
+- **AI 지식 베이스** (ID: `ai`, notebook: `35761bc9-4af1-43b0-9641-60edfe3cbfe4`)
+  - 소스: 클로드 코드 공식문서, 안티그래비티 가이드
+  - 카테고리: AI, LLM, 프롬프트, 머신러닝, 딥러닝
+
+### 현재 연동된 디스코드 채널
+- `1489391198052286537` — AI 질문 채널 (direct 모드, AI 지식 베이스 연결)
+
 ## Discord 연결 방식
 
 이 에이전트는 **내장 채널 (플러그인)** 방식을 사용합니다.
@@ -42,11 +50,11 @@
 
 ```bash
 # 에이전트 실행 (디스코드 채널 연동)
-cd "~/Desktop/클로드 채널/지식베이스"
+cd ~/Desktop/패캠\ 촬영용/AI비서\ 에이전트/knowledge-base-agent
 claude --dangerously-skip-permissions --channels 'plugin:discord@claude-plugins-official'
 
 # tmux로 백그라운드 실행 (터미널 닫아도 봇 유지)
-tmux new-session -d -s 지식이 'cd "~/Desktop/클로드 채널/지식베이스" && claude --dangerously-skip-permissions --channels "plugin:discord@claude-plugins-official"'
+tmux new-session -d -s 지식이 'cd ~/Desktop/패캠\ 촬영용/AI비서\ 에이전트/knowledge-base-agent && claude --dangerously-skip-permissions --channels "plugin:discord@claude-plugins-official"'
 ```
 
 ### 스킬 & 단축 커맨드
@@ -89,6 +97,81 @@ tmux new-session -d -s 지식이 'cd "~/Desktop/클로드 채널/지식베이스
 - 채널 설정 변경 (channel-map.json 수정)
 - 알림 규칙 변경
 - 노트북 등록/삭제 (`add_notebook`, `remove_notebook`)
+
+## 트러블슈팅
+
+### 1. "Could not find NotebookLM chat input" 에러 ⚠️ 가장 까다로운 문제
+
+**증상:** 질의 시 아래 에러가 반복 발생 (총 4회 연속 실패, 해결까지 약 10분 소요)
+```
+"error": "Could not find NotebookLM chat input. Please ensure the notebook page has loaded correctly."
+```
+
+**동작 원리:** NotebookLM MCP는 Playwright로 브라우저를 자동 조작하여 NotebookLM 웹에 접속하고, 채팅 입력창(`textarea.query-box-input`)을 찾아 질문을 입력하는 방식. 브라우저 상태가 오염되면 페이지가 정상 렌더링되지 않아 입력창을 찾지 못함
+
+**원인:** `setup_auth` 시 저장된 브라우저 상태(쿠키, 캐시, Chrome 프로필 약 38MB)가 이후 새 세션과 충돌
+
+**시도했지만 효과 없었던 것들:**
+| 시도 | 결과 |
+|------|------|
+| 한국어 → 영어로 질문 변경 | ❌ 동일 에러 |
+| `session_id` 변경/세션 초기화 | ❌ 동일 에러 |
+| `notebook_id` 대신 `notebook_url` 직접 지정 | ❌ 동일 에러 |
+| `show_browser: true` + `headless: false` 설정 | ❌ 동일 에러 |
+| 타임아웃 60초 → 90초로 증가 | ❌ 동일 에러 |
+
+→ **MCP 호출 옵션을 아무리 바꿔도 해결 안 됨**. 문제는 옵션이 아니라 브라우저 데이터 자체.
+
+**해결:**
+```
+1. cleanup_data(confirm: true, preserve_library: true)  ← 브라우저 데이터 38MB 삭제 (라이브러리 보존)
+2. setup_auth(show_browser: true)                       ← 깨끗한 상태에서 Google 재로그인 (약 46초)
+3. get_health                                           ← authenticated: true 확인
+4. ask_question                                         ← ✅ 즉시 성공
+```
+
+**교훈:** NotebookLM MCP에서 페이지 로딩 관련 에러가 나면, 옵션을 바꿔서 재시도하지 말고 **브라우저 데이터를 통째로 정리하고 재인증**하는 것이 가장 빠른 해결법
+
+### 2. "시스템에서 답변할 수 없습니다"
+**증상:** 질의는 성공하지만 답변 내용이 없음
+**원인:** 노트북에 소스가 없거나, 업로드 직후 인덱싱 미완료
+**해결:**
+- NotebookLM 웹 UI에서 소스가 정상 추가되었는지 확인
+- 업로드 직후라면 1~2분 기다린 후 재시도
+- 소스가 없으면 notebooklm.google.com에서 문서 업로드 (MCP는 쿼리 전용)
+
+### 3. "시작하려면 출처를 업로드하세요"
+**증상:** textarea가 disabled 상태, 입력 불가
+**원인:** 노트북에 소스 문서가 0개
+**해결:** NotebookLM 웹 UI → 해당 노트북 → "소스 추가" → 문서/URL 업로드
+
+### 4. Google 인증 만료 (authenticated: false)
+**증상:** `get_health`에서 `authenticated: false` 반환, 디스코드에서 "미인증" 표시
+**원인:** 브라우저 쿠키 만료 또는 세션 타임아웃
+**해결:**
+- 경미한 경우: `setup_auth` 또는 `re_auth`로 재로그인
+- 반복 실패 시: `cleanup_data` → `setup_auth` 순서 진행
+
+### 5. 봇 온라인인데 응답 없음
+**증상:** 디스코드에서 봇이 초록색이지만 메시지에 무반응
+**원인:** `--channels` 플래그 없이 실행
+**해결:** 반드시 아래 명령어로 실행
+```bash
+claude --dangerously-skip-permissions --channels 'plugin:discord@claude-plugins-official'
+```
+
+### 6. Unknown Channel 에러
+**증상:** 봇이 특정 채널에서 에러 발생
+**원인:** access.json의 groups에 서버 ID를 입력 (채널 ID가 아님)
+**해결:** 디스코드에서 채널 우클릭 → "채널 ID 복사" → access.json에 채널 ID로 교체
+
+### 공통 해결 순서 (대부분의 NotebookLM 에러)
+```
+cleanup_data(confirm: true, preserve_library: true)
+  → setup_auth(show_browser: true)
+    → get_health
+      → 질의 재시도
+```
 
 ## 주의사항
 

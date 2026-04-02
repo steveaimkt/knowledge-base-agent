@@ -1,34 +1,13 @@
 {
   "notebooks": [
     {
-      "id": "NOTEBOOK_ID_1",
-      "name": "사내 정책 & 매뉴얼",
+      "id": "35761bc9-4af1-43b0-9641-60edfe3cbfe4",
+      "name": "AI 지식 베이스",
       "priority": 1,
-      "categories": ["정책", "매뉴얼", "FAQ", "규정"],
-      "lastUpdated": "2026-03-27"
-    },
-    {
-      "id": "NOTEBOOK_ID_2",
-      "name": "제품 카탈로그",
-      "priority": 2,
-      "categories": ["제품", "가격", "스펙", "카탈로그"],
-      "lastUpdated": "2026-03-27"
-    },
-    {
-      "id": "NOTEBOOK_ID_3",
-      "name": "CS 응대 가이드",
-      "priority": 3,
-      "categories": ["CS", "고객", "문의", "답변"],
-      "lastUpdated": "2026-03-27"
-    },
-    {
-      "id": "NOTEBOOK_ID_4",
-      "name": "회의록 & 업무 메모",
-      "priority": 4,
-      "categories": ["회의록", "메모", "업무"],
-      "lastUpdated": "2026-03-27"
+      "categories": ["AI", "LLM", "프롬프트", "머신러닝", "딥러닝"],
+      "lastUpdated": "2026-04-03"
     }
   ],
-  "defaultNotebook": "NOTEBOOK_ID_1",
-  "searchOrder": ["NOTEBOOK_ID_1", "NOTEBOOK_ID_2", "NOTEBOOK_ID_3", "NOTEBOOK_ID_4"]
+  "defaultNotebook": "35761bc9-4af1-43b0-9641-60edfe3cbfe4",
+  "searchOrder": ["35761bc9-4af1-43b0-9641-60edfe3cbfe4"]
 }
